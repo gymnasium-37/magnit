@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="uk">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Лабораторна робота № 5. Досліди Фарадея. Явище електромагнітної індукції</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f6fb;
+      color: #192039;
+      font:
+        16px Arial,
+        sans-serif;
+      --p: #6045da;
+      --l: #dfe2ee;
+    }
+    main,
+    header {
+      width: min(1210px, 94%);
+      margin: auto;
+    }
+    nav {
+      background: white;
+      border-bottom: 1px solid var(--l);
+    }
+    header,
+    .row,
+    button,
+    .brand,
+    footer,
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      height: 74px;
+      justify-content: space-between;
+    }
+    .brand {
+      font-size: 21px;
+      font-weight: bold;
+      letter-spacing: -0.5px;
+    }
+    .logo {
+      background: var(--p);
+      border-radius: 12px;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      color: white;
+    }
+    .logo svg {
+      width: 30px;
+      height: 30px;
+    }
+    .grade {
+      font-size: 14px;
+      letter-spacing: 0;
+      color: #666f85;
+      border-left: 1px solid var(--l);
+      padding: 4px 15px;
+      margin-left: 6px;
+    }
+    button {
+      cursor: pointer;
+      font: 600 14px Arial;
+      color: #343b54;
+      justify-content: center;
+      background: white;
+      border: 1px solid #d9deea;
+      padding: 0 15px;
+      height: 44px;
+      border-radius: 11px;
+      transition: 0.15s;
+    }
+    button:hover {
+      background: #f3f1ff;
+      border-color: #9987f4;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    button svg,
+    h2 svg,
+    footer svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+    }
+    header button svg,
+    h2 svg,
+    footer svg {
+      color: var(--p);
+    }
+    .kicker {
+      font: bold 13px Arial;
+      letter-spacing: 1.45px;
+      color: var(--p);
+      margin: 32px 0 9px;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(23px, 2.55vw, 34px);
+      letter-spacing: -0.95px;
+      margin: 0 0 24px;
+    }
+    article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 344px;
+      gap: 22px;
+    }
+    section,
+    aside,
+    dialog {
+      border-radius: 21px;
+      background: white;
+      border: 1px solid var(--l);
+      box-shadow: 0 4px 12px #20204b06;
+      overflow: hidden;
+    }
+    aside {
+      padding: 23px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    h2 {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      font-size: 20px;
+      margin: 0 0 5px;
+      letter-spacing: -0.45px;
+    }
+    h2 svg {
+      width: 23px;
+      height: 23px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    aside button {
+      width: 100%;
+      padding: 0 6px;
+      gap: 7px;
+    }
+    .mode {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .mode button {
+      height: 78px;
+      flex-direction: column;
+      font-size: 13px;
+    }
+    .mode svg {
+      width: 26px;
+      height: 26px;
+    }
+    .mode [aria-pressed="true"] {
+      background: #f2efff;
+      color: var(--p);
+      border-color: var(--p);
+      box-shadow: inset 0 0 0 0.5px var(--p);
+    }
+    .speed {
+      background: #f0f2f8;
+      padding: 4px;
+      border-radius: 11px;
+      gap: 1px;
+    }
+    .speed button {
+      height: 34px;
+      background: none;
+      border: 0;
+      color: #626a80;
+      font-size: 13px;
+    }
+    .speed [aria-pressed="true"] {
+      color: var(--p);
+      background: white;
+      box-shadow: 0 1px 5px #20204b22;
+      border-radius: 8px;
+    }
+    .go {
+      background: var(--p);
+      color: white;
+      border: 0;
+    }
+    .go:hover,
+    .go.active {
+      background: #4428bc;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--l);
+      width: 100%;
+      margin: 6px auto 0;
+    }
+    #reset {
+      border: none;
+      color: #646b83;
+      height: 36px;
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+    }
+    .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      flex: 1;
+      background:
+        radial-gradient(#dce1ed 0.9px, transparent 1.2px) center/20px 20px,
+        linear-gradient(180deg, #fcfdff, #f1f4fb);
+    }
+    #scene {
+      touch-action: none;
+      width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      display: block;
+    }
+    .status,
+    #full {
+      position: absolute;
+      top: 17px;
+      z-index: 1;
+      background: white;
+      border: 1px solid var(--l);
+      border-radius: 10px;
+      color: #525c74;
+      font-size: 13px;
+      font-weight: 600;
+      height: 36px;
+    }
+    .status {
+      left: 17px;
+      padding: 0 13px;
+    }
+    .status:before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: #1db483;
+      border-radius: 100%;
+      box-shadow: 0 0 0 4px #e5f8f2;
+    }
+    #full {
+      right: 17px;
+      width: 36px;
+      padding: 0;
+    }
+    .read {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-top: 1px solid var(--l);
+      padding: 18px 25px;
+    }
+    .read div {
+      white-space: nowrap;
+      font-size: 14px;
+      color: #59637c;
+    }
+    .read strong {
+      display: block;
+      font-size: 24px;
+      color: var(--p);
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    canvas {
+      min-width: 0;
+      width: 100%;
+      height: 58px;
+    }
+    footer {
+      font-size: 14px;
+      color: #636d85;
+      padding: 19px 4px 26px;
+    }
+    dialog {
+      max-width: min(510px, 94vw);
+      padding: 26px;
+      line-height: 1.55;
+      max-height: 90dvh;
+      overflow: auto;
+    }
+    dialog::backdrop {
+      background: #14152e66;
+    }
+    li {
+      margin: 10px 0;
+    }
+    dialog button {
+      width: 100%;
+    }
+    .zoom {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      background: #f6f7fc;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+    }
+    .zoom article {
+      width: min(98%, calc(148vh + 220px));
+    }
+    .zoom #scene {
+      max-height: calc(100dvh - 110px);
+    }
+    .grab {
+      cursor: grab;
+      touch-action: none;
+    }
+    .grab:active {
+      cursor: grabbing;
+    }
+    @media (max-width: 1000px) {
+      article {
+        grid-template-columns: 1fr 304px;
+        gap: 12px;
+      }
+      aside {
+        padding: 15px;
+      }
+      .status {
+        top: 8px;
+        left: 8px;
+        font-size: 11px;
+      }
+      .read {
+        gap: 12px;
+        padding: 14px;
+      }
+    }
+    @media (max-width: 810px) {
+      article {
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        height: 59px;
+      }
+      .brand {
+        font-size: 17px;
+        gap: 6px;
+      }
+      .grade {
+        padding: 3px 7px;
+        font-size: 12px;
+      }
+      .logo {
+        width: 33px;
+        height: 33px;
+      }
+      header button {
+        height: 37px;
+        font-size: 13px;
+        padding: 0 9px;
+      }
+      .kicker {
+        margin: 18px 0 6px;
+        font-size: 11px;
+      }
+      h1 {
+        margin-bottom: 14px;
+      }
+      .stage {
+        padding-top: 35px;
+      }
+      .status,
+      #full {
+        height: 29px;
+        top: 7px;
+      }
+      #full {
+        right: 9px;
+      }
+      .read {
+        padding: 8px 14px;
+      }
+      .read div {
+        font-size: 12px;
+      }
+      .read strong {
+        font-size: 19px;
+      }
+      canvas {
+        height: 44px;
+      }
+      aside {
+        gap: 8px;
+      }
+      .mode button {
+        height: 54px;
+        flex-direction: row;
+      }
+      .mode svg {
+        width: 21px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      label {
+        margin-top: 2px;
+      }
+      .zoom article {
+        width: 100%;
+      }
+      .zoom {
+        display: block;
+      }
+      .zoom section {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      .zoom #scene {
+        max-height: 45dvh;
+      }
+    }
+    @media (max-width: 810px) and (min-height: 550px) {
+      section {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      #scene {
+        max-height: 43dvh;
+      }
+    }
+  </style>
+  <nav>
+    <header>
+      <div class="brand"><span class="logo" data-i="atom"></span>Фізика<span class="grade">9 клас</span></div>
+      <button id="guide" data-i="book">Хід роботи</button>
+    </header>
+  </nav>
+  <main>
+    <div class="kicker">Лабораторна робота № 5</div>
+    <h1>Досліди Фарадея. Явище електромагнітної індукції</h1>
+    <div id="lab">
+      <article>
+        <section>
+          <div class="stage">
+            <div class="status" id="state">Спокій</div>
+            <button id="full" data-i="expand" aria-label="Розгорнути симулятор"></button>
+            <svg
+              id="scene"
+              viewBox="0 0 800 480"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Магніт над котушкою, підключеною до гальванометра"
+            >
+              <defs id="defs">
+                <filter id="blur" x="-50%" y="-150%" width="200%" height="400%">
+                  <feGaussianBlur stdDeviation="8" />
+                </filter>
+                <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+                  <feDropShadow dx="2" dy="6" stdDeviation="5" flood-color="#17203d" flood-opacity=".25" />
+                </filter>
+                <g id="plug">
+                  <circle r="15" fill="#151925" />
+                  <circle r="12" fill="url(#metal)" />
+                  <circle r="9" fill="currentColor" />
+                  <circle r="6" fill="#171827" />
+                </g>
+              </defs>
+              <ellipse cx="562" cy="412" rx="172" ry="13" fill="#303956" opacity=".26" filter="url(#blur)" />
+              <g transform="translate(562 323)">
+                <rect x="-145" y="71" width="290" height="19" rx="6" fill="#191e2a" />
+                <rect
+                  x="-169"
+                  y="-162"
+                  width="338"
+                  height="242"
+                  rx="28"
+                  fill="#161b27"
+                  filter="url(#shadow)"
+                />
+                <rect
+                  x="-169"
+                  y="-169"
+                  width="338"
+                  height="241"
+                  rx="27"
+                  fill="url(#body)"
+                  stroke="#515969"
+                  stroke-width="2"
+                />
+                <rect x="-154" y="-154" width="308" height="177" rx="17" fill="#101522" stroke="#677080" />
+                <rect
+                  x="-147"
+                  y="-147"
+                  width="294"
+                  height="163"
+                  rx="12"
+                  fill="url(#face)"
+                  stroke="#a6acb1"
+                  stroke-width="2"
+                />
+                <g id="ticks" fill="#242a36" text-anchor="middle"></g>
+                <g text-anchor="middle" fill="#222939" font-weight="bold">
+                  <text x="-119" y="-33" font-size="29">−</text>
+                  <text x="119" y="-33" font-size="27">+</text>
+                  <text y="-43" font-size="20">мА</text>
+                </g>
+                <g id="needle">
+                  <path d="M-3 2L-1 -119L1 -119L3 2Z" fill="#d62731" stroke="#ac1926" stroke-width=".6" />
+                </g>
+                <circle r="13" fill="#1a202a" />
+                <circle r="9" fill="url(#metal)" />
+                <circle r="5" fill="#333946" />
+                <text
+                  y="55"
+                  text-anchor="middle"
+                  fill="#e6eaf2"
+                  font-size="13"
+                  letter-spacing="1.7"
+                  font-weight="bold"
+                >
+                  ГАЛЬВАНОМЕТР
+                </text>
+                <use href="#plug" x="-119" y="48" color="#393a44" />
+                <use href="#plug" x="119" y="48" color="#ee3036" />
+              </g>
+              <g id="wires" fill="none" stroke-linecap="round"></g>
+              <g id="back">
+                <ellipse cy="144" rx="108" ry="21" fill="#323747" opacity=".25" filter="url(#blur)" />
+                <path d="M-95 0V125A95 28 0 0 0 95 125V0Z" fill="url(#body)" />
+                <ellipse rx="95" ry="30" fill="url(#body)" />
+                <ellipse cy="-5" rx="95" ry="30" fill="url(#metal)" />
+                <ellipse cy="-5" rx="77" ry="23" fill="url(#hole)" stroke="#171b24" stroke-width="3" />
+              </g>
+              <g id="mag">
+                <g id="pole" filter="url(#shadow)">
+                  <path id="cap" d="M-36 0L-21 -10H36L21 0Z" />
+                  <path id="side1" d="M21 0L36 -10V72L21 82Z" />
+                  <path id="side2" d="M21 81L36 71V153L21 163Z" />
+                  <rect id="upper" x="-36" width="58" height="82" />
+                  <rect id="lower" x="-36" y="81" width="58" height="82" />
+                  <path d="M-35 162V1H21V162" stroke="white" stroke-opacity=".45" fill="none" />
+                  <g fill="white" font-size="33" font-weight="bold" text-anchor="middle">
+                    <text x="-7" y="53" id="topLetter">S</text>
+                    <text x="-7" y="134" id="bottomLetter">N</text>
+                  </g>
+                </g>
+              </g>
+              <g id="front">
+                <path d="M-95 0H-77A77 19 0 0 0 77 0H95V125A95 28 0 0 1 -95 125Z" fill="url(#body)" />
+                <g id="turns"></g>
+                <path d="M-95 -5A95 30 0 0 0 95 -5V3A95 30 0 0 1 -95 3Z" fill="url(#rim)" />
+                <path d="M-95 -5A95 30 0 0 0 95 -5H77A77 23 0 0 1 -77 -5Z" fill="url(#metal)" />
+                <path d="M-95 123A95 30 0 0 0 95 123V134A95 30 0 0 1 -95 134Z" fill="url(#rim)" />
+                <path d="M-95 123A95 30 0 0 0 95 123H86A86 25 0 0 1 -86 123Z" fill="url(#metal)" />
+                <use href="#plug" x="87" y="21" color="#e83430" />
+                <use href="#plug" x="87" y="123" color="#333944" />
+              </g>
+              <g
+                id="arrow"
+                stroke="#7459df"
+                fill="none"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M0 0V88" stroke-dasharray="5 6" />
+                <path d="M-7 7L0 0L7 7M-7 81L0 88L7 81" />
+              </g>
+              <rect
+                id="handle"
+                fill="transparent"
+                class="grab"
+                tabindex="0"
+                role="slider"
+                aria-valuemin="-35"
+                aria-valuemax="176"
+              />
+            </svg>
+          </div>
+          <div class="read">
+            <div>Індукційний струм<strong id="value">0,00 мА</strong></div>
+            <canvas id="graph" aria-label="Струм за останні 6 секунд"></canvas>
+          </div>
+        </section>
+        <aside>
+          <h2 data-i="settings">Керування</h2>
+          <label>Режим руху</label>
+          <div class="mode">
+            <button data-i="magnet">Рухати магніт</button><button data-i="coil">Рухати котушку</button>
+          </div>
+          <button id="flip" data-i="flip">Змінити полюс</button>
+          <label>Швидкість руху</label>
+          <div class="row speed">
+            <button>Повільно</button><button>Середньо</button><button>Швидко</button>
+          </div>
+          <label>Автоматичний рух</label>
+          <div class="row">
+            <button class="go" id="near" data-i="down">Наблизити</button
+            ><button class="go" id="far" data-i="up">Віддалити</button>
+          </div>
+          <button id="stop" data-i="stop">Зупинити</button>
+          <hr />
+          <button id="reset" data-i="reset">Почати спочатку</button>
+        </aside>
+      </article>
+    </div>
+    <footer data-i="hand"><span id="tip"></span></footer>
+  </main>
+  <dialog id="help">
+    <h2>Хід роботи</h2>
+    <p>
+      <b>Мета</b> — з’ясувати, коли в замкненій котушці виникає індукційний струм і від чого залежать його
+      сила та напрям.
+    </p>
+    <ol>
+      <li>
+        Наблизьте магніт полюсом N до котушки. Запишіть, куди відхилилася стрілка та яке найбільше значення
+        сили струму ви помітили.
+      </li>
+      <li>
+        Зупиніть магніт усередині котушки. Спостерігайте за стрілкою протягом двох секунд. Потім віддаліть
+        магніт і порівняйте напрямки струму.
+      </li>
+      <li>Переверніть віддалений магніт і повторіть дослід полюсом S. Що змінилося?</li>
+      <li>
+        Порівняйте повільний і швидкий рух того самого полюса. Графік показує останні 6 секунд, його середня
+        лінія відповідає нулю.
+      </li>
+      <li>Виберіть «Рухати котушку» та повторіть дослід. Сформулюйте висновок про роль відносного руху.</li>
+    </ol>
+    <p>
+      <b>Закон Фарадея</b> &nbsp; ℰ = −N ΔΦ/Δt, де N — кількість витків, Φ — магнітний потік через один виток.
+      За сталого опору I = ℰ/R. Знак показу залежить від підключення клем.
+    </p>
+    <p>
+      Модель наближена. Значення в мА ілюстративні. Зміна полюса задає нову початкову орієнтацію без
+      моделювання самого повороту.
+    </p>
+    <button class="go" onclick="this.closest('dialog').close()">До досліду</button>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      icons = {
+        atom:
+          '<circle r="1.5" cx="12" cy="12" fill="white"/>' +
+          [0, 60, 120]
+            .map((a) => '<ellipse cx="12" cy="12" rx="11" ry="4.5" transform="rotate(' + a + ' 12 12)"/>')
+            .join(""),
+        book: "M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21",
+        expand: "M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15",
+        settings:
+          "M3 7H6M10 7H21M3 17H14M18 17H21M6 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M14 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0",
+        magnet: "M3 4V13A9 9 0 0 0 21 13V4H15V13A3 3 0 0 1 9 13V4ZM3 9H9M15 9H21",
+        coil: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5V18C4 22 20 22 20 18V5M4 9C4 13 20 13 20 9M4 13C4 17 20 17 20 13"/>',
+        flip: "M3 10A9 9 0 0 1 18 6L21 9M21 4V9H16M21 14A9 9 0 0 1 6 18L3 15M3 20V15H8",
+        down: "M12 3V21M5 14L12 21L19 14",
+        up: "M12 21V3M5 10L12 3L19 10",
+        stop: "M5 5H19V19H5Z",
+        reset: "M3 10A9 9 0 1 1 4 17M3 4V10H9",
+        hand: "M8 13V4a1.6 1.6 0 0 1 3.2 0V11V8a1.6 1.6 0 0 1 3.2 0V11V9a1.6 1.6 0 0 1 3.2 0V12V11a1.6 1.6 0 0 1 3.2 0V16Q20 22 14 22H12Q8 22 6 18L3 13Q2 10 5 11L8 14",
+      };
+    document.querySelectorAll("[data-i]").forEach((el) => {
+      const d = icons[el.dataset.i];
+      el.insertAdjacentHTML(
+        "afterbegin",
+        '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' +
+          (el.dataset.i === "atom" ? 1.2 : 1.8) +
+          '" stroke-linejoin="round" stroke-linecap="round">' +
+          (d.startsWith("<") ? d : '<path d="' + d + '"/>') +
+          "</svg>",
+      );
+    });
+    function gradient(id, colors, vertical = false) {
+      const stops = colors.split(" ");
+      $("defs").insertAdjacentHTML(
+        "beforeend",
+        '<linearGradient id="' +
+          id +
+          '" ' +
+          (vertical ? 'x2="0%" y2="100%"' : "") +
+          ">" +
+          stops
+            .map((c, i) => '<stop offset="' + (100 * i) / (stops.length - 1) + '%" stop-color="#' + c + '"/>')
+            .join("") +
+          "</linearGradient>",
+      );
+    }
+    gradient("metal", "545966 bbc0cb f3f6fa 949eab 525866 9da6b2");
+    gradient("rim", "101520 4b5160 242a36 171c28 070c16 373e4c");
+    gradient("body", "525b69 333b4a 252c39 1a202b", true);
+    gradient("face", "cccfd2 fbfaf3 fffef7 e4e4df", true);
+    gradient("hole", "070910 131520 48424a", true);
+    gradient("red", "ff7770 fa4140 eb3030 cb151f");
+    gradient("blue", "6d9aff 3976ef 2965e3 134ab9");
+    gradient("copper", "582005 c75b21 ffad61 ffd19b f39950 d66c27 b94714 88300e 652308 ad4e21 582006");
+    gradient("shine", "732907 fbb775 fff3cc ffc888 f09753 b6622b 914219 c0794d 863508");
+    for (let i = 0; i < 15; i++) {
+      const y = 5 + 8 * i;
+      for (const [off, w, c] of [
+        [0, 9, "#542005"],
+        [-0.6, 7.5, "url(#copper)"],
+        [-2, 1.6, "url(#shine)"],
+      ]) {
+        $("turns").insertAdjacentHTML(
+          "beforeend",
+          '<path d="M-86 ' +
+            (y + off) +
+            'a86 26 0 0 0 172 0" stroke="' +
+            c +
+            '" stroke-width="' +
+            w +
+            '" stroke-linecap="round" fill="none"/>',
+        );
+      }
+    }
+    for (let i = -25; i <= 25; i++) {
+      const a = i * 2.16,
+        major = i % 5 === 0;
+      $("ticks").insertAdjacentHTML(
+        "beforeend",
+        '<g transform="rotate(' +
+          a +
+          ')"><path d="M0 -110v' +
+          (major ? 16 : 8) +
+          '" stroke="#222837" stroke-width="' +
+          (major ? 2.4 : 1.2) +
+          '"/>' +
+          (major
+            ? '<text y="-117" font-size="16" font-weight="bold" transform="rotate(' +
+              -a +
+              ' 0 -123)">' +
+              Math.abs(i / 5) +
+              "</text>"
+            : "") +
+          "</g>",
+      );
+    }
+    for (const color of ["#b92024", "#242735"]) {
+      for (const [w, c] of [
+        [9, "#171927"],
+        [7, color],
+        [2, "#ffffff38"],
+      ]) {
+        $("wires").insertAdjacentHTML(
+          "beforeend",
+          '<path stroke-width="' +
+            w +
+            '" stroke="' +
+            c +
+            '" transform="translate(0 ' +
+            (w === 2 ? -1 : 0) +
+            ')"/>',
+        );
+      }
+    }
+    let lastLayout = "",
+      pos,
+      mode,
+      speed,
+      sign,
+      auto,
+      drag,
+      current,
+      historyData,
+      previous,
+      frameTime,
+      offset;
+    const handle = $("handle"),
+      speeds = [43, 90, 176],
+      clamp = (x) => Math.min(176, Math.max(-35, x));
+    // Normalized flux linkage. The travel ends before the magnet passes the coil centre.
+    function flux() {
+      return -sign * (0.5 + Math.atan((pos - 76) / 39) / Math.PI);
+    }
+    function orientation() {
+      const n = sign === 1;
+      for (const [id, red] of [
+        ["upper", !n],
+        ["lower", n],
+      ])
+        $(id).setAttribute("fill", red ? "url(#red)" : "url(#blue)");
+      $("side1").setAttribute("fill", n ? "#133693" : "#a31820");
+      $("side2").setAttribute("fill", n ? "#a31820" : "#133693");
+      $("cap").setAttribute("fill", n ? "#89acff" : "#ff9086");
+      $("topLetter").textContent = n ? "S" : "N";
+      $("bottomLetter").textContent = n ? "N" : "S";
+      previous = flux();
+    }
+    function controls() {
+      for (const [group, v] of [
+        ["mode", mode],
+        ["speed", speed],
+      ])
+        document
+          .querySelectorAll("." + group + " button")
+          .forEach((b, i) => b.setAttribute("aria-pressed", i === v));
+      $("tip").textContent =
+        "Перетягуйте " +
+        (mode ? "котушку" : "магніт") +
+        " вгору й вниз мишею або пальцем чи скористайтеся кнопками руху.";
+      handle.setAttribute("aria-label", mode ? "Положення котушки" : "Положення магніту");
+      $("near").querySelector("svg").style.transform = $("far").querySelector("svg").style.transform =
+        "rotate(" + mode * 180 + "deg)";
+    }
+    function place() {
+      const m = 58 + pos + offset,
+        c = 276 + offset;
+      const layout = [m, c, mode].join();
+      if (layout === lastLayout) return;
+      lastLayout = layout;
+      const move = (id, x, y) => $(id).setAttribute("transform", "translate(" + x + " " + y + ")");
+      move("mag", 196, m);
+      move("front", 196, c);
+      move("back", 196, c);
+      move("arrow", 72, mode ? c + 28 : m + 34);
+      const paths = [
+        "M283 " + (c + 21) + " C378 " + (c + 34) + " 273 459 491 459 S681 419 681 371",
+        "M283 " + (c + 123) + " C360 " + (c + 131) + " 382 469 443 371",
+      ];
+      Array.from($("wires").children).forEach((el, i) => el.setAttribute("d", paths[Math.floor(i / 3)]));
+      const attrs = {
+        x: mode ? 92 : 145,
+        y: mode ? c - 25 : m - 12,
+        width: mode ? 211 : 102,
+        height: mode ? 190 : Math.min(180, c - m + 30),
+        "aria-valuenow": Math.round(pos),
+      };
+      for (const k in attrs) handle.setAttribute(k, attrs[k]);
+    }
+    function resetAll() {
+      mode = auto = pos = offset = current = 0;
+      sign = speed = 1;
+      drag = null;
+      historyData = [];
+      orientation();
+      controls();
+      place();
+    }
+    $("reset").onclick = resetAll;
+    $("flip").onclick = () => {
+      auto = 0;
+      drag = null;
+      sign *= -1;
+      orientation();
+    };
+    document.querySelectorAll(".mode button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          auto = 0;
+          drag = null;
+          mode = i;
+          controls();
+          place();
+        }),
+    );
+    document.querySelectorAll(".speed button").forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          speed = i;
+          controls();
+        }),
+    );
+    for (const [id, d] of [
+      ["near", 1],
+      ["far", -1],
+      ["stop", 0],
+    ])
+      $(id).onclick = () => {
+        drag = null;
+        auto = d;
+      };
+    handle.onpointerdown = (e) => {
+      if (drag) return;
+      auto = 0;
+      handle.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, y: e.clientY, start: pos };
+    };
+    handle.onpointermove = (e) => {
+      if (drag?.id === e.pointerId)
+        pos = clamp(drag.start + ((mode ? -1 : 1) * (e.clientY - drag.y)) / $("scene").getScreenCTM().d);
+    };
+    handle.onlostpointercapture = (e) => {
+      if (drag?.id === e.pointerId) drag = null;
+    };
+    handle.onkeydown = (e) => {
+      if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+        e.preventDefault();
+        auto = 0;
+        pos = clamp(pos + (mode ? -1 : 1) * (e.key === "ArrowDown" ? 8 : -8));
+      }
+    };
+    $("guide").onclick = () => {
+      auto = 0;
+      $("help").showModal();
+    };
+    $("full").onclick = () => {
+      const z = $("lab").classList.toggle("zoom");
+      $("full").setAttribute("aria-label", z ? "Згорнути симулятор" : "Розгорнути симулятор");
+      document.body.style.overflow = z ? "hidden" : "";
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("lab").classList.contains("zoom")) $("full").click();
+    });
+    const canvas = $("graph"),
+      ctx = canvas.getContext("2d");
+    function plot(t) {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      if (canvas.width !== 2 * w || canvas.height !== 2 * h) {
+        canvas.width = 2 * w;
+        canvas.height = 2 * h;
+      }
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#e6e8f1";
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += w / 24 || 1) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let y = 1; y < h; y += h / 4) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+      ctx.strokeStyle = ctx.fillStyle = "#7253ed";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      for (const [stamp, v] of historyData)
+        ctx.lineTo((w - 5) * (1 - (t - stamp) / 6000), h / 2 - v * h * 0.09);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(w - 5, h / 2 - current * h * 0.09, 4, 0, 7);
+      ctx.fill();
+    }
+    function tick(t) {
+      const dt = Math.max(0.001, Math.min(0.06, (t - (frameTime ?? t - 16)) / 1000));
+      frameTime = t;
+      if (auto) {
+        pos = clamp(pos + auto * speeds[speed] * dt);
+        if (pos === 176 || pos === -35) auto = 0;
+      }
+      offset += (-pos * mode - offset) * (1 - Math.exp(-dt / 0.065));
+      if (Math.abs(offset + pos * mode) < 0.1 || auto || drag || previous !== flux()) offset = -pos * mode;
+      const f = flux(),
+        rate = -(f - previous) / dt;
+      previous = f;
+      // First-order damping of the meter with a finite scale.
+      current += (rate * 3.45 - current) * (1 - Math.exp(-dt / 0.115));
+      current = Math.max(-5, Math.min(5, current));
+      if (Math.abs(current) < 0.005 && !rate) current = 0;
+      place();
+      $("needle").setAttribute("transform", "rotate(" + current * 10.8 + ")");
+      $("value").textContent = (current > 0 ? "+" : "") + current.toFixed(2).replace(".", ",") + " мА";
+      $("state").textContent = rate ? (rate * sign > 0 ? "Зближення" : "Віддалення") : "Спокій";
+      if (current || !historyData.length || t - historyData.at(-1)[0] >= 30) historyData.push([t, current]);
+      while (historyData.length && historyData[0][0] < t - 6000) historyData.shift();
+      plot(t);
+      requestAnimationFrame(tick);
+    }
+    resetAll();
+    requestAnimationFrame(tick);
+  </script>
+</html>
